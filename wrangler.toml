@@ -1,0 +1,10 @@
+name = "nasaflix-api"
+main = "build/worker/shim.mjs"
+compatibility_date = "2025-01-01"
+
+[build]
+command = "cargo install -q worker-build && worker-build --release"
+
+[vars]
+APP_NAME = "NASAFLIX Rust API"
+# Secret: TMDB_API_KEY
