@@ -1,0 +1,37 @@
+name: Build & Deploy NASAFLIX Rust Worker
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main, master]
+
+jobs:
+  build-and-deploy:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: wasm32-unknown-unknown
+
+      - name: Install worker-build
+        run: cargo install worker-build --locked
+
+      - name: Build Rust Worker (WASM + shim.mjs)
+        run: worker-build --release
+
+      - name: Upload built Worker artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: nasaflix-rust-worker-build
+          path: build/
+
+      - name: Deploy to Cloudflare (if secrets are configured)
+        if: env.CLOUDFLARE_API_TOKEN != ''
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+        run: |
+          npm install -g wrangler
+          wrangler deploy
